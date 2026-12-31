@@ -1,0 +1,32 @@
+name: JARVIS Tizen SDK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sdk:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Preparar ferramentas Samsung
+        run: |
+          npm install -g pnpm
+          git clone https://github.com/Samsung/tizen-agent-skills.git /tmp/tizen-agent-skills
+          cd /tmp/tizen-agent-skills/tizen-sdk-skills/tizen-cli
+          pnpm install
+          pnpm build
+
+      - name: Verificar instalador Tizen
+        run: |
+          cd /tmp/tizen-agent-skills/tizen-sdk-skills/tizen-cli
+          bash dist/scripts/tizen-sdk-install/tizen-sdk-install.sh --dry-run
