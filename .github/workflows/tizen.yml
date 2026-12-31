@@ -42,6 +42,17 @@ jobs:
           printf '%s' "$AUTHOR_P12" | base64 -d > "$CERT_DIR/author.p12"
           printf '%s' "$DIST_P12" | base64 -d > "$CERT_DIR/distributor.p12"
 
+      - name: Validar certificados
+        env:
+          AUTHOR_PASS: ${{ secrets.TIZEN_AUTHOR_PASSWORD }}
+          DIST_PASS: ${{ secrets.TIZEN_DISTRIBUTOR_PASSWORD }}
+        run: |
+          CERT_DIR="$HOME/tizen-sdk-data/keystore/samsung/JARVIS2"
+          openssl pkcs12 -in "$CERT_DIR/author.p12" -noout -passin env:AUTHOR_PASS
+          echo "Certificado de autor OK"
+          openssl pkcs12 -in "$CERT_DIR/distributor.p12" -noout -passin env:DIST_PASS
+          echo "Certificado de distribuidor OK"
+
       - name: Criar perfil de assinatura
         env:
           AUTHOR_PASS: ${{ secrets.TIZEN_AUTHOR_PASSWORD }}
