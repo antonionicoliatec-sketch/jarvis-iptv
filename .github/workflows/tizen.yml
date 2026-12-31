@@ -67,6 +67,11 @@ jobs:
             --distributor-password "$DIST_PASS" \
             --active
 
+      - name: Verificar parametros TZ
+        run: |
+          "$HOME/tizen-sdk/tools/tizen-core/tz" pack --help
+          "$HOME/tizen-sdk/tools/tizen-core/tz" security-profiles add --help
+
       - name: Compilar JARVIS IPTV
         run: |
           cd /tmp/tizen-agent-skills/tizen-sdk-skills/tizen-cli
