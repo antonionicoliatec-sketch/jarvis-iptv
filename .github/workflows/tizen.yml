@@ -64,6 +64,10 @@ jobs:
             --build-type Release \
             --sign-profile JARVIS2
 
+      - name: Diagnosticar falha de assinatura
+        if: failure()
+        run: |
+          find /tmp -maxdepth 1 -name "tizen-build-*.log" -exec cat {} \;
       - name: Disponibilizar WGT
         uses: actions/upload-artifact@v4
         with:
