@@ -9,7 +9,7 @@ permissions:
 jobs:
   sdk:
     runs-on: ubuntu-22.04
-    timeout-minutes: 40
+    timeout-minutes: 60
 
     steps:
       - uses: actions/checkout@v4
@@ -29,4 +29,4 @@ jobs:
       - name: Verificar instalador Tizen
         run: |
           cd /tmp/tizen-agent-skills/tizen-sdk-skills/tizen-cli
-          bash dist/scripts/tizen-sdk-install/tizen-sdk-install.sh --dry-run
+          bash dist/scripts/tizen-sdk-install/tizen-sdk-install.sh --path "$HOME/tizen-sdk" --download-jobs 4
