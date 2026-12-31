@@ -30,3 +30,43 @@ jobs:
         run: |
           cd /tmp/tizen-agent-skills/tizen-sdk-skills/tizen-cli
           bash dist/scripts/tizen-sdk-install/tizen-sdk-install.sh --path "$HOME/tizen-sdk" --download-jobs 4
+
+      - name: Restaurar certificados Samsung
+        env:
+          AUTHOR_P12: ${{ secrets.TIZEN_AUTHOR_P12 }}
+          DIST_P12: ${{ secrets.TIZEN_DISTRIBUTOR_P12 }}
+        run: |
+          umask 077
+          CERT_DIR="$HOME/tizen-sdk-data/keystore/samsung/JARVIS2"
+          mkdir -p "$CERT_DIR"
+          printf '%s' "$AUTHOR_P12" | base64 -d > "$CERT_DIR/author.p12"
+          printf '%s' "$DIST_P12" | base64 -d > "$CERT_DIR/distributor.p12"
+
+      - name: Criar perfil de assinatura
+        env:
+          AUTHOR_PASS: ${{ secrets.TIZEN_AUTHOR_PASSWORD }}
+          DIST_PASS: ${{ secrets.TIZEN_DISTRIBUTOR_PASSWORD }}
+        run: |
+          cd /tmp/tizen-agent-skills/tizen-sdk-skills/tizen-cli
+          node bin/tizen-sdk.js certificate-manager \
+            --action create-samsung-profile \
+            --profile-name JARVIS2 \
+            --privilege Public \
+            --author-password "$AUTHOR_PASS" \
+            --distributor-password "$DIST_PASS" \
+            --active
+
+      - name: Compilar JARVIS IPTV
+        run: |
+          cd /tmp/tizen-agent-skills/tizen-sdk-skills/tizen-cli
+          node bin/tizen-sdk.js build-project \
+            --project "$GITHUB_WORKSPACE" \
+            --build-type Release \
+            --sign-profile JARVIS2
+
+      - name: Disponibilizar WGT
+        uses: actions/upload-artifact@v4
+        with:
+          name: JarvisIPTV-WGT
+          path: '**/*.wgt'
+          if-no-files-found: error
