@@ -1,0 +1,31 @@
+name: JARVIS IPTV Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Validar arquivos
+        run: |
+          test -f index.html
+          test -f config.xml
+          test -f icon.png
+          python3 -c "import xml.etree.ElementTree as ET; ET.parse('config.xml')"
+
+      - name: Preparar pacote
+        run: |
+          zip JarvisIPTV.zip index.html config.xml icon.png
+
+      - name: Disponibilizar pacote
+        uses: actions/upload-artifact@v4
+        with:
+          name: JarvisIPTV
+          path: JarvisIPTV.zip
