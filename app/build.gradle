@@ -2,8 +2,10 @@ plugins { id 'com.android.application' version '8.7.3' }
 android {
  namespace 'com.jarvis.iptv'
  compileSdk 35
- defaultConfig { applicationId 'com.jarvis.iptv'; minSdk 25; targetSdk 32; versionCode 3; versionName '2.1' }
+ defaultConfig { applicationId 'com.jarvis.iptv'; minSdk 25; targetSdk 32; versionCode 4; versionName '3.0' }
  sourceSets { main { assets.srcDirs = [layout.buildDirectory.dir('generated/jarvisAssets').get().asFile] } }
 }
 tasks.register('copyWeb', Copy) { from(rootProject.file('index.html')); into(layout.buildDirectory.dir('generated/jarvisAssets')) }
 tasks.named('preBuild').configure { dependsOn 'copyWeb' }
+
+dependencies { implementation 'androidx.media3:media3-exoplayer:1.5.1'; implementation 'androidx.media3:media3-exoplayer-hls:1.5.1'; implementation 'androidx.media3:media3-ui:1.5.1' }
